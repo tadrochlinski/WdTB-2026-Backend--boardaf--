@@ -54,6 +54,10 @@ public class Rental {
         this.contact = contact;
     }
 
+    public void markReturned() {
+        this.returned = true;
+    }
+
     public Long getId() { return id; }
     public String getRentalCode() { return rentalCode; }
     public BoardGame getBoardGame() { return boardGame; }

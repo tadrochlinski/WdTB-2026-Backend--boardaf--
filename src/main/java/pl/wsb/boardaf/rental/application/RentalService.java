@@ -1,6 +1,7 @@
 package pl.wsb.boardaf.rental.application;
 
 import java.util.List;
+import pl.wsb.boardaf.rental.dto.GameRentalRankingResponseDTO;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
@@ -41,6 +42,44 @@ public class RentalService {
                 .stream()
                 .map(RentalResponseDTO::from)
                 .toList();
+    }
+
+    public RentalResponseDTO byId(Long id) {
+        return RentalResponseDTO.from(find(id));
+    }
+
+    private Rental find(Long id) {
+        return rentals.findById(id)
+                .orElseThrow(() ->
+                        new RentalNotFoundException("Rental", id));
+    }
+
+    public List<GameRentalRankingResponseDTO> ranking() {
+        return rentals.findGameRentalRanking()
+                .stream()
+                .map(GameRentalRankingResponseDTO::from)
+                .toList();
+    }
+
+    public List<RentalResponseDTO> search(String title) {
+        return rentals.findByBoardGame_Title(title)
+                .stream()
+                .map(RentalResponseDTO::from)
+                .toList();
+    }
+
+    @Transactional
+    public RentalResponseDTO returnRental(Long id) {
+        Rental rental = find(id);
+
+        if (Boolean.TRUE.equals(rental.getReturned())) {
+            throw new RentalConflictException(
+                    "Rental has already been returned");
+        }
+
+        rental.markReturned();
+
+        return RentalResponseDTO.from(rental);
     }
 
     @Transactional
