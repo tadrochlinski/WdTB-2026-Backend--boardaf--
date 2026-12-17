@@ -463,6 +463,54 @@
           All 49 automated project tests passed successfully.
         </p>
       </div>
+
+      <div class="lab" id="lab05">
+        <h3>LAB 05 – REST API and Service Layer</h3>
+
+        <p>
+          Implemented a service layer and REST controller for
+          board game rental management using Spring Boot,
+          constructor dependency injection and DTOs.
+        </p>
+
+        <p>
+          Developed six REST API endpoints for listing rentals,
+          retrieving rental details, searching by game title,
+          creating rentals, processing returns and displaying
+          the most frequently rented board games.
+        </p>
+
+        <p>
+          Implemented request validation, transactional business
+          logic and centralized exception handling using
+          ProblemDetail responses.
+        </p>
+
+        <p>
+          <strong>REST API endpoints:</strong>
+        </p>
+
+        <ul>
+          <li><code>GET /api/rentals</code> – rental list</li>
+          <li><code>GET /api/rentals/{id}</code> – rental details</li>
+          <li><code>GET /api/rentals/search</code> – search by title</li>
+          <li><code>GET /api/rentals/ranking</code> – rental ranking</li>
+          <li><code>POST /api/rentals</code> – create a rental</li>
+          <li><code>PATCH /api/rentals/{id}/return</code> – return a game</li>
+        </ul>
+
+        <p>
+          <a href="/swagger-ui/index.html"
+             style="color: var(--accent-text); font-weight: 800;">
+            Explore the REST API in Swagger UI
+          </a>
+        </p>
+
+        <p class="test-result">
+          67 automated tests passed, including all LAB 05
+          grade 3 and grade 4 requirements.
+        </p>
+      </div>
     </div>
   </section>
 
@@ -474,27 +522,7 @@
 
 </div>
 
-<section id="lab05">
-    <h2>LAB 05 - Serwisy i kontrolery REST</h2>
 
-    <p>BoardAF udostepnia REST API do zarzadzania
-       wypozyczeniami gier planszowych.</p>
-
-    <ul>
-        <li>GET /api/rentals - lista wypozyczen</li>
-        <li>GET /api/rentals/{id} - szczegoly wypozyczenia</li>
-        <li>GET /api/rentals/search?title=Catan - wyszukiwanie</li>
-        <li>GET /api/rentals/ranking - ranking popularnosci gier</li>
-        <li>POST /api/rentals - tworzenie wypozyczenia</li>
-        <li>PATCH /api/rentals/{id}/return - zwrot gry</li>
-    </ul>
-
-    <p>Projekt wykorzystuje warstwe serwisowa, DTO,
-       walidacje danych oraz wspolna obsluge bledow
-       HTTP 404 i 409 w formacie ProblemDetail.</p>
-
-    <p><a href="/swagger-ui/index.html">Otworz Swagger UI</a></p>
-</section>
 
 </body>
 </html>
