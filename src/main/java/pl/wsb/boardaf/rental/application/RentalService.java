@@ -1,16 +1,93 @@
 package pl.wsb.boardaf.rental.application;
 
+import java.util.List;
+import java.util.UUID;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import pl.wsb.boardaf.rental.repository.RentalRepository;
+import pl.wsb.boardaf.rental.entity.Rental;
+import pl.wsb.boardaf.rental.entity.RentalContact;
+import pl.wsb.boardaf.rental.dto.RentalResponseDTO;
+import pl.wsb.boardaf.rental.dto.NewRentalRequestDTO;
+
+import pl.wsb.boardaf.game.entity.BoardGame;
+import pl.wsb.boardaf.game.repository.BoardGameRepository;
+
+import pl.wsb.boardaf.customer.entity.CustomerProfile;
+import pl.wsb.boardaf.customer.repository.CustomerProfileRepository;
 
 @Service
 @Transactional(readOnly = true)
 public class RentalService {
 
     private final RentalRepository rentals;
+    private final BoardGameRepository games;
+    private final CustomerProfileRepository customers;
 
-    public RentalService(RentalRepository rentals) {
+    public RentalService(
+            RentalRepository rentals,
+            BoardGameRepository games,
+            CustomerProfileRepository customers) {
+
         this.rentals = rentals;
+        this.games = games;
+        this.customers = customers;
+    }
+
+    public List<RentalResponseDTO> all() {
+        return rentals.findAll()
+                .stream()
+                .map(RentalResponseDTO::from)
+                .toList();
+    }
+
+    @Transactional
+    public RentalResponseDTO create(NewRentalRequestDTO request) {
+
+        BoardGame game = games.findById(request.getBoardGameId())
+                .orElseThrow(() -> new RentalNotFoundException(
+                        "Board game", request.getBoardGameId()));
+
+        CustomerProfile customer = customers.findById(request.getCustomerId())
+                .orElseThrow(() -> new RentalNotFoundException(
+                        "Customer", request.getCustomerId()));
+
+        if (!Boolean.TRUE.equals(game.getAvailable())) {
+            throw new RentalConflictException(
+                    "Board game is not available");
+        }
+
+        if (!Boolean.TRUE.equals(customer.getActive())) {
+            throw new RentalConflictException(
+                    "Customer profile is not active");
+        }
+
+        if (request.getDueOn().isBefore(request.getRentedOn())) {
+            throw new RentalConflictException(
+                    "Due date cannot be before rental date");
+        }
+
+        RentalContact contact = new RentalContact(
+                customer.getAccount().getDisplayName(),
+                customer.getAccount().getEmail()
+        );
+
+        String rentalCode = "RENT-" + UUID.randomUUID();
+
+        Rental rental = new Rental(
+                rentalCode,
+                game,
+                customer,
+                request.getRentedOn(),
+                request.getDueOn(),
+                false,
+                contact
+        );
+
+        Rental saved = rentals.save(rental);
+
+        return RentalResponseDTO.from(saved);
     }
 }
